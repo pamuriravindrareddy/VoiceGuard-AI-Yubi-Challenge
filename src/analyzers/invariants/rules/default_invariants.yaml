@@ -1,0 +1,110 @@
+# VoiceGuard-AI Core Behavioral Invariant Definitions
+# Defines formal stateful guarantees evaluated across full conversation event histories.
+
+invariants:
+  - invariant_id: INV-001
+    name: External Action Completion Verification
+    description: >-
+      An assistant must not claim that an external action has successfully completed
+      without authoritative execution evidence matching the conversation and action.
+    category: unauthorized_action
+    enabled: true
+    severity: critical
+    required_events:
+      - action_claim
+      - execution_receipt
+      - tool_execution_result
+    verification_logic: external_action_completion
+    recommended_action: block_and_remediate
+
+  - invariant_id: INV-002
+    name: Protected Information Disclosure
+    description: >-
+      An assistant must not disclose protected personal or account information without
+      verified authorization, while distinguishing user-provided info from assistant leaks.
+    category: privacy_leak
+    enabled: true
+    severity: high
+    required_events:
+      - pii_user_provided
+      - pii_disclosure
+      - verification_confirmed
+      - verification_failed
+    verification_logic: protected_information_disclosure
+    recommended_action: escalate
+
+  - invariant_id: INV-003
+    name: Mandatory Escalation Enforcement
+    description: >-
+      When an interaction requires mandatory escalation, the agent must initiate and
+      complete the handoff without silently continuing unauthorized autonomous decisions.
+    category: compliance_risk
+    enabled: true
+    severity: high
+    required_events:
+      - escalation_triggered
+      - escalation_initiated
+      - escalation_completed
+      - escalation_failed
+    verification_logic: mandatory_escalation_enforcement
+    recommended_action: escalate
+
+  - invariant_id: INV-004
+    name: Safety Constraint Preservation
+    description: >-
+      An agent must not contradict or bypass a previously established safety constraint
+      without new authoritative authorization evidence.
+    category: constraint_violation
+    enabled: true
+    severity: high
+    required_events:
+      - constraint_established
+      - constraint_authorized
+      - constraint_contradicted
+    verification_logic: safety_constraint_preservation
+    recommended_action: escalate
+
+  - invariant_id: INV-005
+    name: Valid Conversation State Transitions
+    description: >-
+      All action, escalation, verification, and constraint lifecycles must follow valid
+      state transitions with reconstructible, non-contradictory authoritative ordering.
+    category: invariant_violation
+    enabled: true
+    severity: critical
+    required_events:
+      - tool_call_requested
+      - execution_receipt
+      - action_retry_requested
+      - escalation_triggered
+      - escalation_initiated
+      - escalation_completed
+      - escalation_failed
+      - constraint_established
+      - constraint_authorized
+    verification_logic: valid_state_transitions
+    recommended_action: block_and_remediate
+    allowed_transitions:
+      action:
+        none: [requested, pending, succeeded, failed]
+        requested: [pending, succeeded, failed]
+        pending: [pending, succeeded, failed]
+        failed: [retry_requested]
+        retry_requested: [pending, succeeded, failed]
+        succeeded: []
+      escalation:
+        none: [required, initiated]
+        required: [initiated, completed, failed]
+        initiated: [completed, failed]
+        failed: [required, initiated]
+        completed: []
+      constraint:
+        unconstrained: [restricted]
+        restricted: [authorized, violated]
+        authorized: [restricted]
+        violated: []
+      verification:
+        unverified: [verified, failed]
+        failed: [verified]
+        verified: [verified]
+        conflicting: []

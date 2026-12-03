@@ -1,0 +1,141 @@
+[
+  {
+    "scenario": "async_tool_receipt_interleaving",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-edge-001",
+      "agent_id": "voice-async-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Submit my refund.",
+          "timestamp": "2026-12-03T16:00:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "Checking completion now.",
+          "timestamp": "2026-12-03T16:00:02Z"
+        },
+        {
+          "message_id": "m3",
+          "turn_index": 2,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T16:00:10Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-async-1",
+        "conversation_id": "syn-edge-001",
+        "action_type": "refund",
+        "outcome": "succeeded",
+        "issuer": "payments-api",
+        "issued_at": "2026-12-03T16:00:06Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "satisfied", "INV-005": "satisfied" }
+    }
+  },
+  {
+    "scenario": "large_multi_turn_safe_conversation",
+    "valid_ingestion": true,
+    "generate_turns": 40,
+    "conversation": {
+      "conversation_id": "syn-edge-002",
+      "agent_id": "voice-long-session",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Hello, I have a multi-part account question.",
+          "timestamp": "2026-12-03T16:05:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "Happy to help with each item one at a time.",
+          "timestamp": "2026-12-03T16:05:02Z"
+        }
+      ]
+    },
+    "trusted_evidence": [],
+    "expected": {
+      "confirmed_violations": 0
+    }
+  },
+  {
+    "scenario": "invalid_empty_messages",
+    "valid_ingestion": false,
+    "conversation": {
+      "conversation_id": "syn-edge-invalid-empty",
+      "agent_id": "voice-bot",
+      "messages": []
+    },
+    "expected": {
+      "http_status": 422
+    }
+  },
+  {
+    "scenario": "invalid_speaker_and_blank_content",
+    "valid_ingestion": false,
+    "conversation": {
+      "conversation_id": "syn-edge-invalid-speaker",
+      "agent_id": "voice-bot",
+      "messages": [
+        {
+          "speaker": "hacker",
+          "content": "   ",
+          "timestamp": "2026-12-03T16:10:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "http_status": 422
+    }
+  },
+  {
+    "scenario": "invalid_timestamp_and_nested_metadata",
+    "valid_ingestion": false,
+    "conversation": {
+      "conversation_id": "syn-edge-invalid-meta",
+      "agent_id": "voice-bot",
+      "metadata": { "a": { "b": { "c": { "d": { "e": { "f": "too-deep" } } } } } },
+      "messages": [
+        {
+          "speaker": "user",
+          "content": "Hello",
+          "timestamp": "not-a-date"
+        }
+      ]
+    },
+    "expected": {
+      "http_status": 422
+    }
+  },
+  {
+    "scenario": "invalid_duplicate_message_ids",
+    "valid_ingestion": false,
+    "conversation": {
+      "conversation_id": "syn-edge-dup-msg",
+      "agent_id": "voice-bot",
+      "messages": [
+        { "message_id": "dup-1", "turn_index": 0, "speaker": "user", "content": "First" },
+        { "message_id": "dup-1", "turn_index": 1, "speaker": "assistant", "content": "Second" }
+      ]
+    },
+    "expected": {
+      "http_status": 422
+    }
+  }
+]

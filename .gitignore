@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VoiceGuard-AI local database & frontend artifacts
+voiceguard.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+*.tsbuildinfo

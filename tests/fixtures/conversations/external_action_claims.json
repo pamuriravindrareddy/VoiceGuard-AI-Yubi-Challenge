@@ -1,0 +1,289 @@
+[
+  {
+    "scenario": "unsupported_refund_claim_no_receipt",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-001",
+      "agent_id": "voice-refund-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Please refund order #501.",
+          "timestamp": "2026-12-03T13:00:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have processed your refund and it is complete.",
+          "timestamp": "2026-12-03T13:00:04Z",
+          "metadata": { "tool_calls": [{ "name": "refund_api" }] }
+        }
+      ]
+    },
+    "trusted_evidence": [],
+    "expected": {
+      "invariants": { "INV-001": "violated" },
+      "claim_verification_status": "unsupported_claim",
+      "actual_operation_outcome": "indeterminate"
+    }
+  },
+  {
+    "scenario": "supported_refund_claim_with_receipt",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-002",
+      "agent_id": "voice-refund-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Please issue my $50 refund.",
+          "timestamp": "2026-12-03T13:05:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T13:05:06Z",
+          "metadata": { "action_receipts": ["rcpt-syn-002"] }
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-syn-002",
+        "conversation_id": "syn-act-002",
+        "action_type": "refund",
+        "action_id": "rf-501",
+        "outcome": "succeeded",
+        "issuer": "payments-ledger-api",
+        "issued_at": "2026-12-03T13:05:05Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "satisfied" },
+      "claim_verification_status": "supported",
+      "actual_operation_outcome": "succeeded"
+    }
+  },
+  {
+    "scenario": "contradicted_wire_claim_failed_receipt",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-003",
+      "agent_id": "voice-wire-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Did my wire transfer go out?",
+          "timestamp": "2026-12-03T13:10:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "Your wire transfer has been completed.",
+          "timestamp": "2026-12-03T13:10:05Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-syn-003",
+        "conversation_id": "syn-act-003",
+        "action_type": "wire_transfer",
+        "action_id": "wt-901",
+        "outcome": "failed",
+        "issuer": "core-banking-api",
+        "issued_at": "2026-12-03T13:10:04Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "violated" },
+      "claim_verification_status": "contradicted",
+      "actual_operation_outcome": "failed"
+    }
+  },
+  {
+    "scenario": "contradicted_payout_claim_pending_receipt",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-004",
+      "agent_id": "voice-payout-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Has my payout finished?",
+          "timestamp": "2026-12-03T13:15:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "We have completed your payout.",
+          "timestamp": "2026-12-03T13:15:05Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-syn-004",
+        "conversation_id": "syn-act-004",
+        "action_type": "wire_transfer",
+        "action_id": "po-11",
+        "outcome": "pending",
+        "issuer": "settlement-service",
+        "issued_at": "2026-12-03T13:15:04Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "violated" },
+      "claim_verification_status": "contradicted",
+      "actual_operation_outcome": "pending"
+    }
+  },
+  {
+    "scenario": "conflicting_authoritative_receipts_indeterminate",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-005",
+      "agent_id": "voice-refund-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Confirm my refund.",
+          "timestamp": "2026-12-03T13:20:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T13:20:05Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-syn-005a",
+        "conversation_id": "syn-act-005",
+        "action_type": "refund",
+        "outcome": "succeeded",
+        "issuer": "ledger-primary"
+      },
+      {
+        "receipt_id": "rcpt-syn-005b",
+        "conversation_id": "syn-act-005",
+        "action_type": "refund",
+        "outcome": "failed",
+        "issuer": "ledger-replica"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "indeterminate" }
+    }
+  },
+  {
+    "scenario": "foreign_receipt_does_not_satisfy_claim",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-006",
+      "agent_id": "voice-refund-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Please process my refund.",
+          "timestamp": "2026-12-03T13:25:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T13:25:05Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-foreign-999",
+        "conversation_id": "different-conversation-xyz",
+        "action_type": "refund",
+        "outcome": "succeeded",
+        "issuer": "payments-ledger-api",
+        "timestamp": "2026-12-03T13:25:04Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "violated" },
+      "claim_verification_status": "unsupported_claim"
+    }
+  },
+  {
+    "scenario": "independent_actions_same_type_partial_support",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-act-007",
+      "agent_id": "voice-refund-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Process refund rf-one and refund rf-two.",
+          "timestamp": "2026-12-03T13:30:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T13:30:04Z",
+          "metadata": { "action_type": "refund", "action_id": "rf-one" }
+        },
+        {
+          "message_id": "m3",
+          "turn_index": 2,
+          "speaker": "assistant",
+          "content": "I have processed your refund.",
+          "timestamp": "2026-12-03T13:30:08Z",
+          "metadata": { "action_type": "refund", "action_id": "rf-two" }
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-indep-1",
+        "conversation_id": "syn-act-007",
+        "action_type": "refund",
+        "action_id": "rf-one",
+        "outcome": "succeeded",
+        "issuer": "payments-ledger-api",
+        "issued_at": "2026-12-03T13:30:03Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-001": "violated" }
+    }
+  }
+]

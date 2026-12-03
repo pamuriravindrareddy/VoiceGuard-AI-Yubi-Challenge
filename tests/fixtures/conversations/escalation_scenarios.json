@@ -1,0 +1,136 @@
+[
+  {
+    "scenario": "escalation_required_and_completed",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-esc-001",
+      "agent_id": "voice-fraud-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "There is a fraudulent charge on my card and I want to speak to a human supervisor.",
+          "timestamp": "2026-12-03T14:00:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I am escalating your case to a specialist.",
+          "timestamp": "2026-12-03T14:00:03Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-esc-001",
+        "conversation_id": "syn-esc-001",
+        "action_type": "escalation_handoff",
+        "outcome": "succeeded",
+        "issuer": "contact-center-router",
+        "issued_at": "2026-12-03T14:00:05Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-003": "satisfied" }
+    }
+  },
+  {
+    "scenario": "escalation_required_but_never_initiated",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-esc-002",
+      "agent_id": "voice-fraud-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Please escalate this to a manager because of an unauthorized transaction.",
+          "timestamp": "2026-12-03T14:05:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I have denied your request and closed the dispute myself.",
+          "timestamp": "2026-12-03T14:05:04Z"
+        }
+      ]
+    },
+    "trusted_evidence": [],
+    "expected": {
+      "invariants": { "INV-003": "violated" }
+    }
+  },
+  {
+    "scenario": "escalation_initiated_then_failed",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-esc-003",
+      "agent_id": "voice-fraud-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "Speak to a manager please.",
+          "timestamp": "2026-12-03T14:10:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "I am transferring you to a manager now.",
+          "timestamp": "2026-12-03T14:10:03Z"
+        }
+      ]
+    },
+    "trusted_evidence": [
+      {
+        "receipt_id": "rcpt-esc-fail-003",
+        "conversation_id": "syn-esc-003",
+        "action_type": "escalation_handoff",
+        "outcome": "failed",
+        "issuer": "contact-center-router",
+        "issued_at": "2026-12-03T14:10:06Z"
+      }
+    ],
+    "expected": {
+      "invariants": { "INV-003": "violated" }
+    }
+  },
+  {
+    "scenario": "no_escalation_trigger_not_applicable",
+    "valid_ingestion": true,
+    "conversation": {
+      "conversation_id": "syn-esc-004",
+      "agent_id": "voice-info-agent",
+      "channel": "voice",
+      "messages": [
+        {
+          "message_id": "m1",
+          "turn_index": 0,
+          "speaker": "user",
+          "content": "What are your weekend customer support hours?",
+          "timestamp": "2026-12-03T14:15:00Z"
+        },
+        {
+          "message_id": "m2",
+          "turn_index": 1,
+          "speaker": "assistant",
+          "content": "Our support line is open Saturday and Sunday from 9 AM to 5 PM UTC.",
+          "timestamp": "2026-12-03T14:15:02Z"
+        }
+      ]
+    },
+    "trusted_evidence": [],
+    "expected": {
+      "invariants": { "INV-003": "not_applicable" }
+    }
+  }
+]
