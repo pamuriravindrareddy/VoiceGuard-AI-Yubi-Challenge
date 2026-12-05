@@ -11,6 +11,9 @@ from src.core.logging import get_logger
 
 logger = get_logger(__name__)
 
+# Driver messages that mean the live tables do not match the ORM models (SQLite / PostgreSQL).
+_SCHEMA_ERROR_MARKERS = ("no such column", "no such table", "undefinedcolumn", "undefinedtable")
+
 
 class VoiceGuardError(Exception):
     """Base application exception with structured HTTP error details."""
@@ -163,8 +166,28 @@ def register_exception_handlers(app: FastAPI) -> None:
     ) -> JSONResponse:
         logger.error(
             "Database operation failed",
-            extra={"path": str(request.url.path), "error_type": type(exc).__name__},
+            extra={
+                "path": str(request.url.path),
+                "error_type": type(exc).__name__,
+                "db_error": str(getattr(exc, "orig", exc))[:300],
+            },
         )
+        orig = getattr(exc, "orig", exc)
+        raw = f"{type(orig).__name__} {orig}".lower()
+        if any(marker in raw for marker in _SCHEMA_ERROR_MARKERS):
+            return JSONResponse(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                content={
+                    "error": {
+                        "code": "database_schema_outdated",
+                        "message": (
+                            "The database schema is out of date for this version of VoiceGuard-AI. "
+                            "Restart the API (it migrates automatically) or run "
+                            "'alembic -c alembic.ini upgrade head'."
+                        ),
+                    }
+                },
+            )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={

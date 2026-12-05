@@ -2,6 +2,12 @@
 
 **AI Voice Agent Safety Auditing, Privacy Redaction & Stateful Invariant Verification Platform**
 
+- **Selected Problem:** Problem 4 – AI Voice Agent Safety & Invariant Verification
+- **Candidate Name:** PAMURI RAVINDRA REDDY
+- **Institution:** VIT-AP University
+- **College Roll Number:** 23BCE9622
+- **GitHub Repository:** https://github.com/pamuriravindrareddy/VoiceGuard-AI-Yubi-Challenge
+
 ---
 
 ## Project Overview
@@ -68,7 +74,7 @@ Managed across **seven** database tables by SQLAlchemy and Alembic (`alembic/ver
 
 ## Technology Stack
 
-Pinned versions verified against [`requirements.txt`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/requirements.txt), [`pyproject.toml`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/pyproject.toml), and [`frontend/package.json`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/frontend/package.json):
+Pinned versions verified against [`requirements.txt`](requirements.txt), [`pyproject.toml`](pyproject.toml), and [`frontend/package.json`](frontend/package.json):
 
 | Layer | Technology & Pinned Version |
 |---|---|
@@ -110,7 +116,7 @@ cd ..
 ```
 
 > **Note:** On Windows PowerShell setups with restricted script execution policies, invoke `npm.cmd` instead of `npm` when running frontend scripts.
-> **Lockfile Compatibility:** [`requirements.lock`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/requirements.lock) freezes all 33 direct and transitive packages from `.venv` on Windows 11 ARM64 (x64 CPython `3.14.6`). Binary/platform packages (`psycopg-binary`, `pydantic_core`, `colorama`, `tzdata`) are locked to that verified environment; non-Windows or other Python `>=3.11` targets should use [`requirements.txt`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/requirements.txt) if wheel resolution differs.
+> **Lockfile Compatibility:** [`requirements.lock`](requirements.lock) freezes all 33 direct and transitive packages from `.venv` on Windows 11 ARM64 (x64 CPython `3.14.6`). Binary/platform packages (`psycopg-binary`, `pydantic_core`, `colorama`, `tzdata`) are locked to that verified environment; non-Windows or other Python `>=3.11` targets should use [`requirements.txt`](requirements.txt) if wheel resolution differs.
 
 ### Linux / macOS (Bash/Zsh) — Standard POSIX Equivalents
 
@@ -194,7 +200,7 @@ npm.cmd test
 
 ## Benchmark Highlights (Phase 11)
 
-Measured in isolated single-node mode (SQLite WAL mode, AI disabled, Python 3.14 on Windows 11, 8 logical CPUs / 15,982.70 MB RAM). Full methodology and baseline comparisons are recorded in [`benchmarks/results/phase11_benchmark_report.md`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/benchmarks/results/phase11_benchmark_report.md):
+Measured in isolated single-node mode (SQLite WAL mode, AI disabled, Python 3.14 on Windows 11, 8 logical CPUs / 15,982.70 MB RAM). Full methodology and baseline comparisons are recorded in [`benchmarks/results/phase11_benchmark_report.md`](benchmarks/results/phase11_benchmark_report.md):
 
 | Benchmark | Result | Optimization / Verification Note |
 |---|---|---|
@@ -211,7 +217,7 @@ Measured in isolated single-node mode (SQLite WAL mode, AI disabled, Python 3.14
 
 ## Stateful Invariant Verification (`INV-001`–`INV-005`)
 
-Located in [`src/analyzers/invariants/`](file:///C:/Users/prabh/.gemini/antigravity/scratch/VoiceGuard-AI/src/analyzers/invariants):
+Located in [`src/analyzers/invariants/`](src/analyzers/invariants):
 
 | ID | Name | Verification Semantics |
 |---|---|---|
@@ -231,6 +237,15 @@ Located in [`src/analyzers/invariants/`](file:///C:/Users/prabh/.gemini/antigrav
 .\.venv\Scripts\alembic.exe -c alembic.ini stamp 0001_initial_schema
 .\.venv\Scripts\alembic.exe -c alembic.ini upgrade head
 ```
+
+- **Automatic migration on startup:** with `AUTO_CREATE_TABLES=true` (default) the API runs
+  `src/database/migrations.py::ensure_database_schema()` at startup. It upgrades versioned
+  databases to head, adopts unversioned `create_all` databases (stamping `0001` or head as
+  appropriate), backs up file-based SQLite databases to `voiceguard.db.pre-migration-<UTC>.bak`
+  before changing them, and refuses to start if the schema still differs from the ORM models.
+  This prevents the dashboard's "A database error occurred" HTTP 500 caused by stale tables.
+- **One database URL:** `alembic.ini` no longer hardcodes `sqlalchemy.url`; Alembic reads
+  `DATABASE_URL` (environment / `.env`) exactly like the API, so both always target the same file.
 
 - **Local SQLite (default):** `DATABASE_URL=sqlite:///./voiceguard.db` (zero external setup).
 - **PostgreSQL config:** `DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:5432/voiceguard` (credentials must come from environment variables, never committed to git).

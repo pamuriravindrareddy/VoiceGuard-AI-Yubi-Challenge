@@ -228,6 +228,7 @@ voiceguard.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.db.pre-migration-*.bak
 node_modules/
 frontend/dist/
 frontend/.env

@@ -13,7 +13,8 @@ from src.api.routes.health import router as health_router
 from src.core.config import Settings, get_settings
 from src.core.exceptions import PayloadTooLargeError, register_exception_handlers
 from src.core.logging import configure_logging, get_logger
-from src.database.connection import init_db
+from src.database.connection import engine
+from src.database.migrations import ensure_database_schema
 
 logger = get_logger(__name__)
 
@@ -24,7 +25,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     configure_logging(settings.log_level)
     if settings.auto_create_tables:
-        init_db()
+        # Run Alembic migrations (not just create_all) so existing databases created by
+        # older builds get their new columns instead of failing with HTTP 500 at query time.
+        ensure_database_schema(engine)
     logger.info(
         "VoiceGuard-AI started",
         extra={

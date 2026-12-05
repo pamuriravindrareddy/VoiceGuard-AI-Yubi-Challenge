@@ -2,7 +2,7 @@
 
 **Problem:** Problem 4 – AI Voice Agent Safety & Invariant Verification
 **Candidate:** PAMURI RAVINDRA REDDY | **Institution:** VIT-AP University | **Roll Number:** 23BCE9622
-**GitHub:** https://github.com/pamuriravindrareddy/VoiceGuard-AI
+**GitHub:** https://github.com/pamuriravindrareddy/VoiceGuard-AI-Yubi-Challenge
 **Target Commit Hash:** `<PENDING_FINAL_COMMIT>` *(exact frozen SHA supplied separately to the campus coordinator after final commit)*
 
 ## 1. Problem Definition
